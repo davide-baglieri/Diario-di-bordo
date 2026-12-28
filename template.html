@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diario di bordo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:repeating-linear-gradient(90deg,#0000 0 218px,#0004 218px 221px),repeating-linear-gradient(177deg,#8a623f 0 9px,#805a39 9px 23px,#8f6744 23px 31px);font-family:sans-serif}
+#tavolo{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0;perspective:3500px}
+.pagina{position:absolute;top:50px;width:534px;height:690px;background:#fbf8ef}
+.pagina img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#s{left:66px;border-radius:14px 0 0 14px;transform-origin:right}
+#d{left:600px;border-radius:0 14px 14px 0;transform-origin:left}
+.foglio{position:absolute;top:50px;width:534px;height:690px;transform-style:preserve-3d;z-index:99998;will-change:transform}
+.faccia{position:absolute;inset:0;background:#fbf8ef;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 22px #0005}
+.faccia img{width:100%;height:100%;object-fit:contain}
+.faccia.retro{transform:rotateY(180deg)}
+.faccia::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000a,#0002 40%,#fff3 75%,#0004);opacity:0;animation:ombra .9s ease-in-out}
+@keyframes ombra{50%{opacity:.45}}
+button{border:0;border-radius:8px;padding:9px 16px;background:#fbf8ef;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+.ogg{position:absolute;touch-action:none;cursor:grab;user-select:none;box-shadow:0 8px 18px #0006}
+.ogg img{display:block;width:100%;pointer-events:none}
+.POL img{width:168px;height:172px;object-fit:cover;box-shadow:inset 0 0 4px #0004}
+.POL{width:190px;box-sizing:border-box;padding:11px 11px 0;background:#fdfcf8;border-radius:3px}
+.POL::after{content:"";display:block;height:54px}
+.POL .didascalia{position:absolute;left:8px;right:8px;bottom:0;height:54px;line-height:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.PIT{width:180px;min-height:170px;max-height:260px;overflow:auto;box-sizing:border-box;padding:20px 14px;font:22px/1.25 "Patrick Hand","Chalkboard SE","Comic Sans MS",cursive;color:#1f2430;white-space:pre-wrap;border-bottom-right-radius:22px 6px}
+.didascalia{text-align:center;font:20px "Patrick Hand","Chalkboard SE",cursive;color:#333}
+.finestra{width:440px;background:#fff;padding:8px;border-radius:8px}
+.finestra img{max-height:560px;object-fit:contain}
+.barra{display:flex;gap:6px;justify-content:space-between;align-items:center;padding-bottom:6px}
+.linguetta{position:absolute;width:58px;height:120px;writing-mode:vertical-rl;overflow:hidden;color:#fff;background:#3f6c7d;padding:6px}
+#vassoio{position:absolute;left:66px;top:750px;width:1068px;display:flex;gap:8px;overflow-x:auto}
+#vassoio button{white-space:nowrap}
+.retrocop{width:100%;height:100%;box-sizing:border-box;background:#4a2c22;border-radius:inherit;position:relative}
+.retrocop::after{content:"";position:absolute;inset:22px;border:2px dashed #c9a77a;border-radius:8px}
+#libro,#scrivania{position:absolute;inset:0}
+#libro{display:none;perspective:3500px}
+#scrivania div{position:absolute}
+#scrivania #fogli{position:absolute}
+#scrivania .foglietto{position:relative}
+#scrivania .foglietto .icona{position:static}
+.oggetto{position:absolute;top:208px;width:300px;height:388px;padding:0;overflow:hidden;box-shadow:8px 14px 28px #0008;transition:translate .2s,box-shadow .2s;z-index:2}
+.oggetto:hover{translate:0 -8px;box-shadow:14px 26px 36px #0007}
+#diario{left:280px;background:#4a2c22;color:#f3e3c3;font:30px Georgia,serif;border-radius:4px 14px 14px 4px}
+#diario img{width:100%;height:100%;object-fit:contain;background:#fbf8ef}
+#busta{left:640px;background:#d9a94f;border-radius:6px;color:#3b2a12}
+#busta i{position:absolute;left:0;top:0;width:100%;height:96px;background:#c9983f;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+#busta u{position:absolute;left:138px;top:76px;width:24px;height:24px;border-radius:50%;background:#8b2f23}
+#busta span{position:absolute;left:36px;right:36px;top:200px;padding:16px 8px;background:#fdf8ea;font:bold 26px Georgia,serif;transform:rotate(-2deg)}
+#busta.aperta{cursor:default;translate:none}
+#torna-busta{position:absolute;left:66px;top:6px;z-index:5;display:none}
+#busta i{transform-origin:top;cursor:pointer;z-index:1}
+#busta u{pointer-events:none;z-index:2}
+#busta.spalancata{overflow:visible;box-shadow:inset 0 16px 22px #0006,8px 14px 28px #0008}
+#busta.spalancata u{display:none}
+#busta.spalancata span{top:56px}
+#aiuto{left:400px;top:748px;width:400px;text-align:center;color:#fff;font-weight:bold;text-shadow:0 1px 4px #000;z-index:5;display:none}
+#fogli{left:66px;top:56px;width:1068px;height:724px;overflow:auto;display:none;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:22px;z-index:6;pointer-events:none}
+.foglietto{pointer-events:auto;width:150px;height:205px;margin-top:8px;padding:8px;box-sizing:border-box;background:#fff;border-radius:3px;box-shadow:5px 8px 16px #0007;display:flex;flex-direction:column;gap:6px;color:#222;text-align:center;text-decoration:none;font:13px sans-serif;cursor:pointer}
+.foglietto img,.foglietto .icona{width:100%;height:150px;object-fit:cover;object-position:top}
+.foglietto .icona{display:grid;place-items:center;background:#eee8da;font:bold 30px Georgia,serif}
+.foglietto span{overflow:hidden;overflow-wrap:anywhere;line-height:1.2;max-height:32px}
+#zoom{position:fixed;inset:0;background:#000d;display:none;overflow:auto;z-index:99999}
+#zoom pre{max-width:700px;margin:40px auto;padding:30px;background:#fff;white-space:pre-wrap;font:17px/1.5 sans-serif}
+#zoom img{display:block;margin:0 auto 14px;max-width:min(1400px,96%)}
+</style></head><body>
+<div id="tavolo">
+  <div id="scrivania">
+    <div style="left:-50px;top:-60px;width:430px;height:430px;border-radius:50%;background:radial-gradient(#fff3b055,#0000 68%)"></div>
+    <div style="left:30px;top:30px;width:130px;height:130px;border-radius:50%;background:#26352f;box-shadow:10px 14px 20px #0007"></div>
+    <div style="left:90px;top:88px;width:170px;height:16px;background:#1b2420;transform-origin:left;transform:rotate(32deg)"></div>
+    <div style="left:185px;top:135px;width:110px;height:110px;border-radius:50%;background:radial-gradient(#fff8d0 12%,#2f4a40 16% 100%);box-shadow:14px 20px 24px #0006"></div>
+    <div style="left:940px;top:45px;width:200px;height:190px;background:#fbf8ef;transform:rotate(5deg);box-shadow:6px 10px 18px #0006;text-align:center">
+      <div id="mese" style="position:static;background:#a4483d;color:#fff;padding:10px;font:bold 18px Georgia,serif;text-transform:capitalize"></div>
+      <b id="giorno" style="font:84px/140px Georgia,serif;color:#333"></b></div>
+    <div id="cornice" style="left:45px;top:545px;width:170px;height:140px;border:14px solid #3a2416;outline:3px solid #c9a15a;transform:rotate(-8deg);box-shadow:8px 12px 20px #0007;background:linear-gradient(160deg,#0000 55%,#4f7a4a 55%),radial-gradient(circle at 72% 25%,#ffe08a 11%,#0000 12%),#9cc6e0"></div>
+    <div style="left:980px;top:330px;width:14px;height:260px;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#1d3f8a,#3d66c0,#1d3f8a);transform:rotate(14deg);box-shadow:5px 7px 8px #0005"></div>
+    <div style="left:1030px;top:345px;width:13px;height:240px;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#7c1f1f,#c23b3b,#7c1f1f);transform:rotate(8deg);box-shadow:5px 7px 8px #0005"></div>
+    <div style="left:990px;top:620px;width:96px;height:96px;border-radius:50%;background:radial-gradient(#3b2114 55%,#eee 57% 68%,#ccc 70%);box-shadow:8px 12px 16px #0006"></div>
+    <div style="left:1070px;top:652px;width:36px;height:26px;border:9px solid #e4e4e4;border-left:0;border-radius:0 20px 20px 0"></div>
+    <button class="oggetto" id="diario" aria-label="Apri il diario">Diario di bordo</button>
+    <button class="oggetto" id="busta" aria-label="Busta Attività didattica"><i></i><u></u><span>Attività didattica</span></button>
+    <button id="torna-busta">← Scrivania</button>
+    <div id="fogli"></div><div id="aiuto">Clicca sul lembo per aprire la busta</div>
+  </div>
+  <div id="libro">
+  <div class="pagina" id="s"></div><div class="pagina" id="d"></div>
+  <div style="position:absolute;left:66px;top:6px;display:flex;gap:10px;align-items:center">
+    <button id="prima">◀ Indietro</button><input type="range" id="barra" min="0" step="1" aria-label="Scorri le pagine" style="width:300px;cursor:pointer;accent-color:#f3e3c3"><button id="dopo">Avanti ▶</button><b id="conta" style="color:#fff"></b></div>
+  <button id="torna" style="position:absolute;right:210px;top:6px">← Scrivania</button>
+  <button id="nascondi" style="position:absolute;right:66px;top:6px">NASCONDI</button>
+  <div id="extra"></div><div id="vassoio"></div>
+  </div>
+</div>
+<div id="zoom"></div>
+<script>
+const DATI = __DATI__;
+const stato = {};            // posizioni e visibilità, finché la pagina web resta aperta
+let i = 0, z = 10, scala = 1;
+const $ = id => document.getElementById(id);
+function el(tag, cls, padre, testo){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (testo) e.textContent = testo;
+  padre.appendChild(e); return e;
+}
+function ingrandisci(src){
+  $("zoom").replaceChildren();
+  for (const u of [].concat(src)) el("img", "", $("zoom")).src = u;
+  $("zoom").style.display = "block"; $("zoom").scrollTop = 0;
+}
+$("zoom").onclick = () => $("zoom").style.display = "none";
+
+function trascina(box, st, clic){
+  box.onpointerdown = e => {
+    box.style.zIndex = ++z;
+    if (e.target.closest("button")) return;
+    const x = e.clientX, y = e.clientY, x0 = st.x, y0 = st.y; let mosso = false;
+    box.setPointerCapture(e.pointerId);
+    box.onpointermove = m => {
+      if (Math.hypot(m.clientX - x, m.clientY - y) > 5) mosso = true;
+      if (!mosso) return;
+      st.x = Math.max(-60, Math.min(1140, x0 + (m.clientX - x) / scala));
+      st.y = Math.max(0, Math.min(740, y0 + (m.clientY - y) / scala));
+      box.style.left = st.x + "px"; box.style.top = st.y + "px";
+    };
+    box.onpointerup = () => { box.onpointermove = box.onpointerup = null; if (!mosso && clic) clic(); };
+    box.onpointercancel = () => { box.onpointermove = box.onpointerup = null; };
+  };
+}
+
+function disegna(){
+  const p = DATI[i], conta = {s:0, d:0}, linguette = {s:0, d:0}, postit = {s:0, d:0};
+  for (const lato of ["s","d"]){
+    $(lato).replaceChildren();
+    if (p[lato] === "RETRO") metti($(lato), p[lato]);
+    else if (p[lato]){
+      const img = el("img", "", $(lato)); img.src = p[lato]; img.alt = "Pagina " + p.numero + lato;
+      img.onclick = () => ingrandisci(p[lato]);
+    }
+  }
+  $("s").style.visibility = p.numero === 0 ? "hidden" : "";   // copertina: solo a destra
+  $("d").style.visibility = p.retro ? "hidden" : "";             // retro: solo a sinistra
+  $("nascondi").style.display = p.extra.length ? "" : "none";
+  $("extra").replaceChildren(); $("vassoio").replaceChildren();
+  for (const a of p.extra){
+    const libero = a.tipo === "POL" || a.tipo === "PIT";
+    const nome = a.titolo || ({POL:"Foto", PIT:"Post-it", IMM:"Materiale", DOC:"Documento"})[a.tipo];
+    const k = a.tipo === "PIT" ? postit[a.lato]++ : conta[a.lato]++;
+    const st = stato[a.id] ||= a.tipo === "PIT" ? {
+      x: (a.lato === "s" ? 76 : 610) + (k % 3) * 174, y: 44 + Math.floor(k / 3) * 36,      // in alto, affiancati
+      aperto: true, n: 0,
+      colore: ["#fff27a","#aee1f9","#c3efa6"][Math.floor(Math.random() * 3)],
+      angolo: Math.random() * 6 - 3 } : {
+      x: libero ? (a.lato === "s" ? 238 : 772) + [0,-115,115,-105,105][k % 5] + Math.random() * 30 - 15 : (a.lato === "s" ? 90 : 650),
+      y: libero ? 290 + [0,-70,80,140,-40][k % 5] + Math.random() * 30 - 15 : 80,       // sparpagliate al centro
+      aperto: libero, n: 0,
+      colore: ["#fff27a","#aee1f9","#c3efa6"][Math.floor(Math.random() * 3)],   // giallo, azzurro, verde
+      angolo: Math.random() * 16 - 8 };
+    if (!libero){
+      const n = linguette[a.lato]++;
+      const t = el("button", "linguetta", $("extra"), nome);
+      t.style.left = (a.lato === "s" ? 8 : 1134) + "px"; t.style.top = (70 + (n % 5) * 130) + "px";
+      t.onclick = () => { st.aperto = !st.aperto; z++; st.z = z; disegna(); };
+    }
+    if (!st.aperto){
+      if (libero) el("button", "", $("vassoio"), nome).onclick = () => { st.aperto = true; disegna(); };
+      continue;
+    }
+    const box = el("div", "ogg " + (libero ? a.tipo : "finestra"), $("extra"));
+    box.style.left = st.x + "px"; box.style.top = st.y + "px"; box.style.zIndex = st.z || 5;
+    if (libero){
+      box.style.transform = "rotate(" + st.angolo + "deg)";
+      if (a.tipo === "PIT") box.style.background = st.colore;
+      if (a.testo !== undefined) box.textContent = a.testo;
+      else { el("img", "", box).src = a.img[0]; if (a.titolo) el("div", "didascalia", box, a.titolo); }
+      trascina(box, st, a.img ? () => ingrandisci(a.img[0]) : null);
+    } else {
+      const barra = el("div", "barra", box);
+      const b = (testo, azione) => el("button", "", barra, testo).onclick = azione;
+      if (a.img.length > 1){
+        b("‹", () => { st.n = Math.max(0, st.n - 1); disegna(); });
+        el("span", "", barra, (st.n + 1) + "/" + a.img.length);
+        b("›", () => { st.n = Math.min(a.img.length - 1, st.n + 1); disegna(); });
+      } else el("span", "", barra, nome);
+      b("Ingrandisci", () => ingrandisci(a.img[st.n]));
+      b("✕", () => { st.aperto = false; disegna(); });
+      el("img", "", box).src = a.img[st.n];
+      trascina(box, st);
+    }
+  }
+  const copertina = DATI[0].numero === 0 ? 1 : 0;
+  $("conta").textContent = p.retro ? "Fine del diario" : p.numero === 0 ? "Copertina" : "Tappa " + (i + 1 - copertina) + " di " + (DATI.length - copertina - 1);
+  $("prima").disabled = i === 0; $("dopo").disabled = i === DATI.length - 1;
+  $("barra").max = DATI.length - 1; $("barra").value = i;
+  const aperti = p.extra.some(a => stato[a.id].aperto);
+  $("nascondi").textContent = aperti ? "NASCONDI" : "MOSTRA";
+  $("nascondi").onclick = () => {
+    for (const a of p.extra) stato[a.id].aperto = !aperti && (a.tipo === "POL" || a.tipo === "PIT");
+    disegna();
+  };
+}
+let girando = false;
+function metti(padre, src){
+  if (src === "RETRO") el("div", "retrocop", padre);
+  else if (src) el("img", "", padre).src = src;
+}
+function sfoglia(passo){
+  if (girando || !DATI[i + passo]) return;
+  girando = true;
+  const vecchia = DATI[i], avanti = passo > 0;
+  i += passo; disegna();                       // la doppia pagina nuova sta sotto
+  const coperto = avanti ? "s" : "d", altro = avanti ? "d" : "s";
+  $(coperto).replaceChildren(); metti($(coperto), vecchia[coperto]);
+  if (avanti) $("s").style.visibility = vecchia.numero === 0 ? "hidden" : "";
+  else $("d").style.visibility = vecchia.retro ? "hidden" : "";
+  $("extra").style.visibility = $("vassoio").style.visibility = "hidden";
+  const foglio = el("div", "foglio", $("libro"));
+  foglio.style.left = avanti ? "600px" : "66px";
+  foglio.style.transformOrigin = avanti ? "left center" : "right center";
+  metti(el("div", "faccia", foglio), vecchia[altro]);
+  metti(el("div", "faccia retro", foglio), DATI[i][coperto]);
+  foglio.animate([{transform:"rotateY(0deg)"}, {transform:`rotateY(${avanti ? -180 : 180}deg)`}],
+    {duration:900, easing:"cubic-bezier(.45,.05,.35,1)", fill:"forwards"}).onfinish = () => {
+      disegna(); foglio.remove(); girando = false;
+      $("extra").style.visibility = $("vassoio").style.visibility = "";
+    };
+}
+$("prima").onclick = () => sfoglia(-1);
+$("dopo").onclick = () => sfoglia(1);
+$("barra").oninput = () => { if (girando) return; i = +$("barra").value; disegna(); };
+
+// ---- scrivania ----
+if (DATI[0].numero === 0 && DATI[0].d){ $("diario").textContent = ""; el("img", "", $("diario")).src = DATI[0].d; }
+const oggi = new Date();
+$("mese").textContent = oggi.toLocaleDateString("it-IT", {month:"long", year:"numeric"});
+$("giorno").textContent = oggi.getDate();
+const FOTO = "__CORNICE__";
+if (FOTO.startsWith("data:")) $("cornice").style.background = "url(" + FOTO + ") center/cover";
+const al = {duration:600, easing:"ease-in-out", fill:"forwards"};
+let vista = "scrivania", ingrandimento;
+$("diario").onclick = () => {
+  if (vista !== "scrivania") return;
+  vista = "attesa";
+  $("diario").animate([{transform:"none"}, {transform:"translate(437px,-7px) scale(1.78)"}], al).onfinish = e => {
+    $("scrivania").style.display = "none"; $("libro").style.display = "block"; e.target.cancel(); vista = "libro";
+    $("libro").animate([{opacity:0}, {opacity:1}], 300);
+  };
+};
+const MATERIALI = __MATERIALI__;
+let animazioni = [];
+function apriBusta(){
+  if (vista !== "busta") return;
+  vista = "aperta";
+  $("aiuto").style.display = "none"; $("busta").classList.add("spalancata");
+  animazioni = [
+    $("busta").querySelector("i").animate([{transform:"perspective(600px) rotateX(0deg)"}, {transform:"perspective(600px) rotateX(180deg)"}], al),
+    $("busta").animate([{transform:"translate(-190px,-2px) scale(1.75)"}, {transform:"translate(-190px,390px) scale(1.1)"}], {...al, duration:800})];
+  const fogli = $("fogli"); fogli.replaceChildren(); fogli.style.display = "flex"; fogli.scrollTop = 0;
+  if (!MATERIALI.length) el("div", "foglietto", fogli, "La busta è vuota: aggiungi i file in materiali_didattici");
+  const carte = MATERIALI.map(m => {
+    const c = el(m.file ? "a" : "div", "foglietto", fogli);
+    c.title = m.nome;
+    if (m.img) el("img", "", c).src = m.img[0];
+    else el("div", "icona", c, m.tipo);
+    el("span", "", c, m.nome + (m.img && m.img.length > 1 ? " (" + m.img.length + " pag.)" : ""));
+    if (m.file){ c.href = m.file; c.download = m.nome; }
+    else c.onclick = () => {
+      if (m.img) return ingrandisci(m.img);
+      $("zoom").replaceChildren(); el("pre", "", $("zoom"), m.testo); $("zoom").style.display = "block";
+    };
+    return c;
+  });
+  carte.forEach((c, n) => {
+    const dx = 600 - (66 + c.offsetLeft + 75), dy = 640 - (56 + c.offsetTop + 100);
+    const giro = "rotate(" + (Math.random() * 6 - 3) + "deg)";
+    c.animate([{transform:"translate(" + dx + "px," + dy + "px) scale(.3)", opacity:0}, {opacity:1, offset:.25}, {transform:giro, opacity:1}],
+      {duration:700, delay:500 + n * 110, easing:"cubic-bezier(.2,.8,.3,1.1)", fill:"backwards"});
+    c.style.transform = giro;
+  });
+}
+$("busta").querySelector("i").onclick = apriBusta;
+$("busta").onclick = e => {
+  if (vista === "busta" && e.detail === 0) return apriBusta();   // da tastiera
+  if (vista !== "scrivania") return;
+  vista = "busta";
+  $("busta").classList.add("aperta"); $("torna-busta").style.display = "block";
+  $("diario").style.visibility = "hidden";
+  $("aiuto").style.display = "block";
+  ingrandimento = $("busta").animate([{transform:"none"}, {transform:"translate(-190px,-2px) scale(1.75)"}], al);
+};
+function scrivania(){
+  if (vista === "busta" || vista === "aperta") ingrandimento.cancel();
+  animazioni.forEach(a => a.cancel()); animazioni = [];
+  $("fogli").replaceChildren(); $("fogli").style.display = $("aiuto").style.display = "none";
+  $("busta").classList.remove("spalancata");
+  vista = "scrivania";
+  $("libro").style.display = "none"; $("scrivania").style.display = "block";
+  $("busta").classList.remove("aperta"); $("torna-busta").style.display = "none";
+  $("diario").style.visibility = "";
+}
+$("torna").onclick = $("torna-busta").onclick = scrivania;
+onkeydown = e => {
+  if (e.key === "Escape"){ if ($("zoom").style.display === "block") $("zoom").click(); else if (vista !== "attesa") scrivania(); return; }
+  if (vista !== "libro" || e.target.id === "barra") return;
+  if (e.key === "ArrowRight") sfoglia(1); if (e.key === "ArrowLeft") sfoglia(-1); };
+function adatta(){
+  scala = Math.min(innerWidth / 1200, innerHeight / 800);
+  $("tavolo").style.transform = "scale(" + scala + ")";
+  $("tavolo").style.left = (innerWidth - 1200 * scala) / 2 + "px";
+}
+onresize = adatta; adatta(); disegna();
+</script></body></html>
